@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Room: {{ room_name }}</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --bg-color: #f4f7f6;
+            --chat-bg: #e5ddd5;
+            --sent-msg: #dcf8c6;
+            --received-msg: #ffffff;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* Responsive Layout */
+        @media (min-width: 768px) {
+            body {
+                flex-direction: row;
+            }
+        }
+
+        .sidebar {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: #ecf0f1;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            box-sizing: border-box;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        @media (min-width: 768px) {
+            .sidebar {
+                width: 300px;
+                max-height: 100vh;
+            }
+        }
+
+        .main-chat {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #fff;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            background-color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #chat-log {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background-color: var(--chat-bg);
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 10px 15px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            position: relative;
+            word-wrap: break-word;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        @media (min-width: 768px) {
+            .message { max-width: 70%; }
+        }
+
+        .message.received {
+            align-self: flex-start;
+            background-color: var(--received-msg);
+            color: var(--text-color);
+            border-bottom-left-radius: 2px;
+        }
+
+        .message.sent {
+            align-self: flex-end;
+            background-color: var(--sent-msg);
+            color: var(--text-color);
+            border-bottom-right-radius: 2px;
+        }
+
+        .message .username {
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-bottom: 4px;
+            display: block;
+            color: #555;
+        }
+
+        .input-area {
+            padding: 15px;
+            background-color: #f0f0f0;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        #chat-message-input {
+            flex-grow: 1;
+            padding: 12px 20px;
+            border: 1px solid #ccc;
+            border-radius: 25px;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .btn {
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        #chat-message-submit {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        /* File Section */
+        .file-section {
+            margin-top: 20px;
+            border-top: 1px solid #444;
+            padding-top: 15px;
+        }
+
+        .file-upload-form {
+            background: #34495e;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .file-upload-form input {
+            display: block;
+            width: 100%;
+            margin-bottom: 8px;
+            font-size: 0.8rem;
+        }
+
+        .file-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            background: #3d566e;
+            margin-bottom: 5px;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .file-item a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .file-item span {
+            font-size: 0.7rem;
+            color: #bdc3c7;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            background: #e74c3c;
+            padding: 2px 5px;
+            border-radius: 3px;
+            margin-left: 5px;
+        }
+
+        .back-btn {
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.9rem;
+            margin-top: 20px;
+            padding: 10px;
+            text-align: center;
+            border: 1px solid #ecf0f1;
+            border-radius: 5px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h3>Django Chat</h3>
+        <p>Connected as: <span id="current-user">...</span></p>
+        <p>Room: {{ room_name }}</p>
+        
+        <div class="file-section">
+            <h4>Files (Max 100MB)</h4>
+            <div class="file-upload-form">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="file" name="file" required>
+                    <input type="password" name="password" placeholder="Set password (optional)">
+                    <button type="submit" name="upload_file" class="btn" style="background:#3498db; color:white; width:100%; padding:8px;">Upload</button>
+                </form>
+            </div>
+            
+            <div class="file-list">
+                {% for file in files %}
+                    <div class="file-item">
+                        <a href="{% url 'download_file' file.id %}">📄 {{ file.original_name }}</a>
+                        <span>{{ file.uploaded_at|date:"M d, H:i" }} 
+                            {% if file.password %}<span class="badge">Protected</span>{% endif %}
+                        </span>
+                    </div>
+                {% empty %}
+                    <p style="font-size: 0.8rem; color: #bdc3c7;">No files uploaded yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <a href="/chat/" class="back-btn">Leave Room</a>
+    </div>
+
+    <div class="main-chat">
+        <div class="chat-header">
+            <h2># {{ room_name }}</h2>
+        </div>
+        
+        <div id="chat-log">
+            {% for message in messages %}
+                <div class="message {% if message.user.username == request.user.username %}sent{% else %}received{% endif %}">
+                    <span class="username">{{ message.user.username }}</span>
+                    {{ message.content }}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="input-area">
+            <input id="chat-message-input" type="text" placeholder="Type a message..." autocomplete="off">
+            <button id="chat-message-submit" class="btn">Send</button>
+        </div>
+    </div>
+
+    {{ room_name|json_script:"room-name" }}
+    {{ request.user.username|json_script:"user-username" }}
+
+    <script>
+        const roomName = JSON.parse(document.getElementById('room-name').textContent);
+        let username = JSON.parse(document.getElementById('user-username').textContent);
+        
+        if (!username) {
+            username = localStorage.getItem('chat_username') || prompt("Username?") || 'Anonymous';
+            localStorage.setItem('chat_username', username);
+        }
+        document.getElementById('current-user').textContent = username;
+
+        const chatLog = document.querySelector('#chat-log');
+        chatLog.scrollTop = chatLog.scrollHeight;
+
+        const chatSocket = new WebSocket(
+            (window.location.protocol === 'https:' ? 'wss://' : 'ws://')
+            + window.location.host
+            + '/ws/chat/'
+            + roomName
+            + '/'
+        );
+
+        chatSocket.onmessage = function(e) {
+            const data = JSON.parse(e.data);
+            const msgDiv = document.createElement('div');
+            msgDiv.classList.add('message');
+            msgDiv.classList.add(data.username === username ? 'sent' : 'received');
+            
+            let content = `<span class="username">${data.username}</span>`;
+            content += data.message;
+            
+            msgDiv.innerHTML = content;
+            chatLog.appendChild(msgDiv);
+            chatLog.scrollTop = chatLog.scrollHeight;
+        };
+
+        document.querySelector('#chat-message-input').onkeyup = function(e) {
+            if (e.keyCode === 13) document.querySelector('#chat-message-submit').click();
+        };
+
+        document.querySelector('#chat-message-submit').onclick = function(e) {
+            const messageInputDom = document.querySelector('#chat-message-input');
+            const message = messageInputDom.value.trim();
+            if (message) {
+                chatSocket.send(JSON.stringify({
+                    'type': 'text',
+                    'message': message,
+                    'username': username,
+                    'room': roomName
+                }));
+                messageInputDom.value = '';
+            }
+        };
+    </script>
+</body>
+</html>

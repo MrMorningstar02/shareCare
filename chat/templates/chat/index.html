@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat & File Sharing System</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-bg: #f8fafc;
+            --card-border: #e2e8f0;
+            --text-dark: #1e293b;
+            --accent-blue: #3b82f6;
+            --accent-red: #ef4444;
+            --accent-green: #10b981;
+            --accent-amber: #f59e0b;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulseIcon {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .header {
+            background-color: #fff;
+            padding: 2rem 1rem;
+            text-align: center;
+            border-bottom: 1px solid var(--card-border);
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+            color: #334155;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 3rem;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        /* Search Section */
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            position: relative;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 1rem 1.5rem 1rem 3.5rem;
+            border: 2px solid var(--card-border);
+            border-radius: 12px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-container input:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            transform: scale(1.02);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 1.25rem;
+        }
+
+        /* Grid Layout */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: #fff;
+            border: 2px solid var(--card-border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeInUp 0.8s ease-out both;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.6s; }
+        .card:nth-child(2) { animation-delay: 0.7s; }
+        .card:nth-child(3) { animation-delay: 0.8s; }
+
+        .card:hover {
+            transform: translateY(-12px);
+            border-color: var(--accent-blue);
+            box-shadow: 0 25px 30px -10px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--accent-blue);
+            transition: 0.3s;
+        }
+
+        .card:hover .card-icon {
+            animation: pulseIcon 0.6s ease-in-out infinite;
+        }
+
+        .card:nth-child(2):hover .card-icon {
+            animation: float 1.5s ease-in-out infinite;
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            margin: 0.5rem 0;
+            font-weight: 700;
+        }
+
+        .card p {
+            color: #64748b;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card .action-text {
+            color: var(--accent-blue);
+            font-weight: 600;
+            margin-top: auto;
+        }
+
+        .badge-popular {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background-color: var(--accent-red);
+            color: #fff;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* Upload Section */
+        .upload-section {
+            background: #fff;
+            border: 2px solid var(--card-border);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-top: 4rem;
+            animation: fadeInUp 1s ease-out 1s both;
+            transition: 0.3s;
+        }
+
+        .upload-section:hover {
+            border-color: var(--accent-green);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        }
+
+        .upload-form-title {
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .upload-form-title i {
+            color: var(--accent-green);
+            animation: float 2s ease-in-out infinite;
+        }
+
+        .btn {
+            background-color: var(--accent-blue);
+            color: #fff;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #2563eb;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        /* Responsive Mobile */
+        @media (max-width: 640px) {
+            .header h1 { font-size: 1.75rem; }
+            .section-title { font-size: 1.5rem; }
+            .card { padding: 1.5rem; }
+            .features-grid { grid-template-columns: 1fr; }
+        }
+
+        /* File list display in card style */
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 4rem;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 0.8s ease-out 0.9s both;
+        }
+
+        .file-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .file-card {
+            background: #fff;
+            border: 1px solid var(--card-border);
+            padding: 1.25rem;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: inherit;
+            animation: slideInRight 0.5s ease-out both;
+        }
+
+        .file-card:hover {
+            background-color: #f1f5f9;
+            border-color: var(--accent-blue);
+            transform: scale(1.03);
+        }
+
+        .file-card i {
+            font-size: 1.5rem;
+            color: var(--accent-blue);
+        }
+
+        .file-info-small {
+            overflow: hidden;
+        }
+
+        .file-name-small {
+            font-weight: 600;
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-expiry {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Welcome to our Hub</h1>
+    </div>
+
+    <div class="container">
+        <h2 class="section-title">Our Features</h2>
+
+        <!-- Search Bar -->
+        <div class="search-container">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="live-search" placeholder="Search for files..." value="{{ query|default:'' }}" autocomplete="off">
+        </div>
+
+        <div class="features-grid">
+            <!-- Chat Card -->
+            <a href="javascript:void(0)" onclick="joinRoom()" class="card">
+                <span class="badge-popular">Popular</span>
+                <i class="fas fa-comments card-icon"></i>
+                <h3>Secure Chat</h3>
+                <p>Private end-to-end encrypted rooms for safe communication.</p>
+                <span class="action-text">Click to join &rarr;</span>
+            </a>
+
+            <!-- File Sharing Card (Upload focus) -->
+            <a href="#upload" class="card">
+                <span class="badge-popular">Popular</span>
+                <i class="fas fa-file-export card-icon" style="color: var(--accent-amber);"></i>
+                <h3>File Sharing</h3>
+                <p>Share files up to 100MB. Self-deletes after 24 hours.</p>
+                <span class="action-text">Upload now &rarr;</span>
+            </a>
+
+            <!-- File Explorer Card -->
+            <div class="card" style="cursor: default;">
+                <i class="fas fa-folder-open card-icon" style="color: var(--accent-green);"></i>
+                <h3>Resources</h3>
+                <p>Access recently shared public resources here.</p>
+                <span class="action-text"><span id="file-count">{{ files.count }}</span> files available</span>
+            </div>
+        </div>
+
+        <!-- Search Results / Recent Files -->
+        <div class="results-container">
+            <div class="results-header">
+                <h3 id="results-title">{% if query %}Search Results for "{{ query }}"{% else %}Recent Files{% endif %}</h3>
+            </div>
+            <div class="file-results" id="file-list">
+                {% for file in files %}
+                    <a href="{% url 'download_file' file.id %}" class="file-card" data-name="{{ file.original_name|lower }}">
+                        <i class="fas fa-file-alt"></i>
+                        <div class="file-info-small">
+                            <span class="file-name-small">{{ file.original_name }}</span>
+                            <span class="file-expiry">Expires: {{ file.uploaded_at|add:"24"|date:"M d, H:i" }} 
+                                {% if file.password %}<i class="fas fa-lock" style="font-size: 0.7rem; margin-left: 5px;"></i>{% endif %}
+                            </span>
+                        </div>
+                    </a>
+                {% empty %}
+                    <p class="no-results" style="color: #94a3b8;">No files found matching your criteria.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Upload Form Section -->
+        <div id="upload" class="upload-section">
+            <h3 class="upload-form-title"><i class="fas fa-cloud-upload-alt"></i> Upload New File</h3>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div style="display: flex; flex-direction: column; gap: 1rem; max-width: 500px;">
+                    <div style="padding: 2rem; border: 2px dashed var(--card-border); border-radius: 15px; text-align: center; transition: 0.3s;" onmouseover="this.style.borderColor='var(--accent-blue)'" onmouseout="this.style.borderColor='var(--card-border)'">
+                        <input type="file" name="file" required style="width: 100%; cursor: pointer;">
+                        <p style="margin-top: 10px; font-size: 0.8rem; color: #94a3b8;">Drag & drop or click to select</p>
+                    </div>
+                    <input type="password" name="password" placeholder="Set a password (Optional)" style="padding: 1rem; border: 2px solid var(--card-border); border-radius: 12px; outline: none; transition: 0.3s;" onfocus="this.style.borderColor='var(--accent-blue)'" onblur="this.style.borderColor='var(--card-border)'">
+                    <button type="submit" name="upload_file" class="btn">Upload & Share</button>
+                    <p style="font-size: 0.85rem; color: #64748b; margin: 0; text-align: center;">* Files are automatically deleted 24 hours after upload.</p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function joinRoom() {
+            const roomName = prompt("Enter room name to join:");
+            if (roomName && roomName.trim()) {
+                window.location.pathname = '/' + roomName.trim() + '/';
+            }
+        }
+
+        // Live Search with Animation
+        const searchInput = document.getElementById('live-search');
+        const fileList = document.getElementById('file-list');
+        const fileCards = fileList.getElementsByClassName('file-card');
+        const resultsTitle = document.getElementById('results-title');
+        const fileCountSpan = document.getElementById('file-count');
+
+        searchInput.addEventListener('input', function(e) {
+            const term = e.target.value.toLowerCase().trim();
+            let visibleCount = 0;
+
+            if (term === '') {
+                resultsTitle.innerText = 'Recent Files';
+            } else {
+                resultsTitle.innerText = `Searching for "${e.target.value}"`;
+            }
+
+            Array.from(fileCards).forEach((card, index) => {
+                const name = card.getAttribute('data-name');
+                if (name.includes(term)) {
+                    card.style.display = 'flex';
+                    card.style.animation = `slideInRight 0.4s ease-out ${visibleCount * 0.05}s both`;
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Handle no results
+            const existingNoResults = fileList.querySelector('.no-results-msg');
+            if (visibleCount === 0) {
+                if (!existingNoResults) {
+                    const p = document.createElement('p');
+                    p.className = 'no-results-msg';
+                    p.style.color = '#94a3b8';
+                    p.style.animation = 'fadeInUp 0.5s ease-out';
+                    p.innerText = 'No matching files found.';
+                    fileList.appendChild(p);
+                }
+            } else if (existingNoResults) {
+                existingNoResults.remove();
+            }
+        });
+    </script>
+</body>
+</html>
